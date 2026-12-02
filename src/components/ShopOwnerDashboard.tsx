@@ -300,7 +300,7 @@ export const ShopOwnerDashboard: React.FC = () => {
   }, [staffList, myShop?.shopId, myShop?.status, isStaffMode]);
 
   const shopOrderUrl = myShop
-    ? `${window.location.origin}/?shop=${encodeURIComponent(myShop.shopCode)}`
+    ? `${window.location.origin}${window.location.pathname}?shop=${encodeURIComponent(myShop.shopCode)}`
     : '';
 
   useEffect(() => {

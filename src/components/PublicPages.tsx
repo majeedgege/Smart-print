@@ -1050,7 +1050,7 @@ export const PublicPages: React.FC<Props> = ({
           <div className="lg:col-span-6">
             <div className="h-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
               <img
-                src="/src/assets/images/hero_print_studio_1796112398644.jpg"
+                src="./src/assets/images/hero_print_studio_1796112398644.jpg"
                 alt="Al Majeed Smart Print commercial studio"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover min-h-[280px] lg:min-h-[380px]"
@@ -1087,7 +1087,7 @@ export const PublicPages: React.FC<Props> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
             <img
-              src="/src/assets/images/qr_counter_scan_1796112399545.jpg"
+              src="./src/assets/images/qr_counter_scan_1796112399545.jpg"
               alt="Customer scanning shop QR standee"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
@@ -1125,7 +1125,7 @@ export const PublicPages: React.FC<Props> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
             <img
-              src="/src/assets/images/passport_cnic_desk_1796112399233.jpg"
+              src="./src/assets/images/passport_cnic_desk_1796112399233.jpg"
               alt="Passport photo sheets and CNIC layout"
               referrerPolicy="no-referrer"
               className="h-56 w-full object-cover"
@@ -1143,7 +1143,7 @@ export const PublicPages: React.FC<Props> = ({
 
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
             <img
-              src="/src/assets/images/print_agent_workstation_1796112399672.jpg"
+              src="./src/assets/images/print_agent_workstation_1796112399672.jpg"
               alt="Windows automatic print agent workstation"
               referrerPolicy="no-referrer"
               className="h-56 w-full object-cover"

@@ -1,0 +1,61 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // 1. Default Deny All
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'majeedgege@gmail.com' ||
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isShopOwner(shopId) {
+      return isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/shops/$(shopId)) &&
+        firestore.get(/databases/(default)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid;
+    }
+
+    // Shop branding logos (max 2MB image, readable publicly for directory/QR poster, writable only by Shop Owner or Admin)
+    match /shop_logos/{shopId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() || (
+        isShopOwner(shopId) &&
+        request.resource != null &&
+        request.resource.size <= 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(png|jpeg|webp)')
+      );
+    }
+
+    // Shop onboarding/subscription payment screenshots (strictly private to Shop Owner & Super Admin)
+    match /shop_payments/{shopId}/{fileName} {
+      allow read: if isAdmin() || isShopOwner(shopId);
+      allow write: if isAdmin() || (
+        isShopOwner(shopId) &&
+        request.resource != null &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(png|jpeg|webp)')
+      );
+    }
+
+    // Customer print documents & order payment proofs (isolated to Shop Owner, Staff, Uploader, or Admin)
+    match /order_files/{shopId}/{fileName} {
+      allow read: if isAdmin() || isShopOwner(shopId) || (
+        isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/shops/$(shopId)) &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/shops/$(shopId)).data.staffUids
+      );
+      allow create: if request.resource != null &&
+        request.resource.size <= 25 * 1024 * 1024 &&
+        request.resource.contentType.matches('(application/pdf|image/(png|jpeg|webp)|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)');
+      allow update, delete: if isAdmin() || isShopOwner(shopId);
+    }
+  }
+}

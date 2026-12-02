@@ -1,0 +1,11 @@
+{
+  "name": "Al Majeed Smart Print",
+  "description": "Pakistan-wide multi-shop QR-code printing, photocopy, scanning, CNIC, and passport photography SaaS platform.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

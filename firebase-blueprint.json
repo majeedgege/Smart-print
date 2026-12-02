@@ -1,0 +1,585 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Explicit Super Admin registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global white-label branding, commission, retention, and website policy settings.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "websiteTitle": { "type": "string", "maxLength": 140 },
+        "tagline": { "type": "string", "maxLength": 140 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "businessAddress": { "type": "string", "maxLength": 300 },
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "termsText": { "type": "string", "maxLength": 12000 },
+        "privacyText": { "type": "string", "maxLength": 12000 },
+        "socialFacebook": { "type": "string", "maxLength": 300 },
+        "socialInstagram": { "type": "string", "maxLength": 300 },
+        "socialWhatsapp": { "type": "string", "maxLength": 100 },
+        "maintenanceMode": { "type": "boolean" },
+        "commissionPercent": { "type": "number" },
+        "fileRetentionHours": { "type": "number" },
+        "bannerText": { "type": "string", "maxLength": 300 },
+        "bannerActive": { "type": "boolean" },
+        "initialized": { "type": "boolean" },
+        "platformJazzcashNumber": { "type": "string", "maxLength": 40 },
+        "platformJazzcashTitle": { "type": "string", "maxLength": 120 },
+        "platformEasypaisaNumber": { "type": "string", "maxLength": 40 },
+        "platformEasypaisaTitle": { "type": "string", "maxLength": 120 },
+        "platformBankName": { "type": "string", "maxLength": 120 },
+        "platformBankAccount": { "type": "string", "maxLength": 80 },
+        "platformBankTitle": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "maintenanceMode", "commissionPercent", "fileRetentionHours", "initialized", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Configurable SaaS subscription tier for printing shops across Pakistan.",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nameUr": { "type": "string", "maxLength": 120 },
+        "monthlyPricePkr": { "type": "number" },
+        "annualPricePkr": { "type": "number" },
+        "trialDays": { "type": "number" },
+        "maxMonthlyOrders": { "type": "number" },
+        "maxStorageMb": { "type": "number" },
+        "maxStaff": { "type": "number" },
+        "maxPrinters": { "type": "number" },
+        "features": { "type": "array" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planId", "name", "monthlyPricePkr", "annualPricePkr", "maxMonthlyOrders", "maxStaff", "maxPrinters", "active", "updatedAt"]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Super Admin editable global printing service category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nameUr": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "name", "enabled", "sortOrder", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Authenticated user profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "shop_owner", "shop_staff", "customer"] },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Private multi-tenant shop profile, registration, approval status, and settings.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopCode": { "type": "string", "maxLength": 32 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "mobile": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 254 },
+        "province": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "tehsil": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "gpsLat": { "type": "number" },
+        "gpsLng": { "type": "number" },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "businessDocNote": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Pending Approval", "Awaiting Payment", "Payment Verification", "Approved", "Suspended", "Rejected"] },
+        "qrToken": { "type": "string", "maxLength": 128 },
+        "qrScans": { "type": "number" },
+        "qrOrders": { "type": "number" },
+        "subscriptionPlanId": { "type": "string", "maxLength": 64 },
+        "subscriptionStatus": { "type": "string", "enum": ["Trial", "Active", "Expired", "Pending"] },
+        "assignedPlanId": { "type": "string", "maxLength": 64 },
+        "assignedPlanName": { "type": "string", "maxLength": 120 },
+        "assignedFeePkr": { "type": "number" },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "jazzcashNumber": { "type": "string", "maxLength": 30 },
+        "jazzcashTitle": { "type": "string", "maxLength": 120 },
+        "easypaisaNumber": { "type": "string", "maxLength": 30 },
+        "easypaisaTitle": { "type": "string", "maxLength": 120 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "bankAccount": { "type": "string", "maxLength": 80 },
+        "bankTitle": { "type": "string", "maxLength": 120 },
+        "agentSecret": { "type": "string", "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "shopCode", "ownerUid", "ownerName", "shopName", "mobile", "email", "province", "district", "city", "address", "status", "staffUids", "createdAt", "updatedAt"]
+    },
+    "ShopPublic": {
+      "title": "ShopPublic",
+      "description": "Public directory listing for approved printing shops with zero private owner PII.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopCode": { "type": "string", "maxLength": 32 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopName": { "type": "string", "maxLength": 140 },
+        "province": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "tehsil": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "gpsLat": { "type": "number" },
+        "gpsLng": { "type": "number" },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Approved", "Suspended"] },
+        "qrToken": { "type": "string", "maxLength": 128 },
+        "availableServices": { "type": "array" },
+        "jazzcashNumber": { "type": "string", "maxLength": 30 },
+        "jazzcashTitle": { "type": "string", "maxLength": 120 },
+        "easypaisaNumber": { "type": "string", "maxLength": 30 },
+        "easypaisaTitle": { "type": "string", "maxLength": 120 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "bankAccount": { "type": "string", "maxLength": 80 },
+        "bankTitle": { "type": "string", "maxLength": 120 },
+        "staffUids": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "shopCode", "ownerUid", "shopName", "province", "district", "city", "address", "contactPhone", "status", "availableServices", "updatedAt"]
+    },
+    "ShopPricing": {
+      "title": "ShopPricing",
+      "description": "Shop-specific printing service rates, paper multipliers, taxes, and minimum charges.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "a4BwSingle": { "type": "number" },
+        "a4BwDouble": { "type": "number" },
+        "a4ColorSingle": { "type": "number" },
+        "a4ColorDouble": { "type": "number" },
+        "a3BwSingle": { "type": "number" },
+        "a3ColorSingle": { "type": "number" },
+        "legalMultiplier": { "type": "number" },
+        "letterMultiplier": { "type": "number" },
+        "photocopyBwRate": { "type": "number" },
+        "photocopyColorRate": { "type": "number" },
+        "cnicFrontBackRate": { "type": "number" },
+        "passportPhotoSheetRate": { "type": "number" },
+        "scanningPerPageRate": { "type": "number" },
+        "pdfToolsRate": { "type": "number" },
+        "minOrderCharge": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "enabledServices": { "type": "array" },
+        "customServices": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "shopOwnerUid", "a4BwSingle", "a4ColorSingle", "photocopyBwRate", "cnicFrontBackRate", "passportPhotoSheetRate", "scanningPerPageRate", "minOrderCharge", "taxPercent", "enabledServices", "updatedAt"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Shop staff accounts and granular RBAC permissions scoped to a single shopId.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Active", "Suspended"] },
+        "canViewOrders": { "type": "boolean" },
+        "canAcceptOrders": { "type": "boolean" },
+        "canPrintOrders": { "type": "boolean" },
+        "canUpdateStatus": { "type": "boolean" },
+        "canConfirmCash": { "type": "boolean" },
+        "canViewSales": { "type": "boolean" },
+        "canViewReports": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "shopId", "shopOwnerUid", "name", "email", "status", "canViewOrders", "canAcceptOrders", "canPrintOrders", "canUpdateStatus", "canConfirmCash", "canViewSales", "canViewReports", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer printing order with tenant isolation and item breakdown.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackingKey": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopCode": { "type": "string", "maxLength": 32 },
+        "shopName": { "type": "string", "maxLength": 140 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffUids": { "type": "array" },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerMobile": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "customerMobileLast4": { "type": "string", "minLength": 4, "maxLength": 4 },
+        "source": { "type": "string", "enum": ["qr", "directory", "walk_in"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "serviceCharges": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "jazzcash", "easypaisa", "bank_transfer"] },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Awaiting Verification", "Verified", "Rejected", "Refunded"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "paymentProofFileId": { "type": "string", "maxLength": 128 },
+        "paymentProofToken": { "type": "string", "maxLength": 256 },
+        "orderStatus": { "type": "string", "enum": ["Pending", "Awaiting Payment", "Payment Verification", "Accepted", "Queued", "Printing", "Completed", "Rejected", "Cancelled"] },
+        "assignedStaffUid": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "trackingKey", "shopId", "shopCode", "shopName", "shopOwnerUid", "staffUids", "customerName", "customerMobile", "customerMobileLast4", "source", "items", "totalAmount", "paymentMethod", "paymentStatus", "orderStatus", "createdAt", "updatedAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Zero-PII status tracking document keyed by orderNumber_mobileLast4.",
+      "type": "object",
+      "properties": {
+        "trackingKey": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 48 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "shopName": { "type": "string", "maxLength": 140 },
+        "orderStatus": { "type": "string", "enum": ["Pending", "Awaiting Payment", "Payment Verification", "Accepted", "Queued", "Printing", "Completed", "Rejected", "Cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Awaiting Verification", "Verified", "Rejected", "Refunded"] },
+        "totalAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackingKey", "orderId", "orderNumber", "shopId", "shopOwnerUid", "staffUids", "shopName", "orderStatus", "paymentStatus", "totalAmount", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Shop payment transaction and verification audit record.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 48 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["cash", "jazzcash", "easypaisa", "bank_transfer"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "proofFileId": { "type": "string", "maxLength": 128 },
+        "proofToken": { "type": "string", "maxLength": 256 },
+        "status": { "type": "string", "enum": ["Pending", "Verified", "Rejected", "Refunded"] },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "orderId", "orderNumber", "shopId", "shopOwnerUid", "staffUids", "amount", "method", "status", "createdAt", "updatedAt"]
+    },
+    "Printer": {
+      "title": "Printer",
+      "description": "Connected Windows Print Agent printer device registered to a shop.",
+      "type": "object",
+      "properties": {
+        "printerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "driverBrand": { "type": "string", "enum": ["Epson", "HP", "Canon", "Brother", "Generic"] },
+        "connectionType": { "type": "string", "enum": ["USB", "Network", "Windows Spooler"] },
+        "isDefault": { "type": "boolean" },
+        "supportsColor": { "type": "boolean" },
+        "supportsDuplex": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Online", "Offline", "Error", "Driver Unverified"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["printerId", "shopId", "shopOwnerUid", "staffUids", "name", "driverBrand", "connectionType", "isDefault", "supportsColor", "supportsDuplex", "status", "updatedAt"]
+    },
+    "PrintJob": {
+      "title": "PrintJob",
+      "description": "Print queue dispatch job for Windows Print Agent.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 48 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "printerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Queued", "Downloading", "Printing", "Completed", "Failed"] },
+        "copies": { "type": "number" },
+        "settingsSummary": { "type": "string", "maxLength": 300 },
+        "lastError": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "orderId", "orderNumber", "shopId", "shopOwnerUid", "staffUids", "printerName", "status", "copies", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Shop operating expense entry for Profit & Loss accounting.",
+      "type": "object",
+      "properties": {
+        "expenseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "category": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "amount": { "type": "number" },
+        "dateStr": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["expenseId", "shopId", "shopOwnerUid", "staffUids", "category", "title", "amount", "dateStr", "createdByUid", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Generated invoice for shop subscription or customer print order.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 48 },
+        "invoiceType": { "type": "string", "enum": ["subscription", "order"] },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffUids": { "type": "array" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Void"] },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceId", "invoiceNumber", "invoiceType", "shopId", "shopOwnerUid", "staffUids", "amount", "status", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Shop subscription enrollment and billing record.",
+      "type": "object",
+      "properties": {
+        "subscriptionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 64 },
+        "planName": { "type": "string", "maxLength": 80 },
+        "billingCycle": { "type": "string", "enum": ["trial", "monthly", "annual"] },
+        "amountPkr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Trial", "Active", "Expired", "Pending"] },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriptionId", "shopId", "shopOwnerUid", "planId", "planName", "billingCycle", "amountPkr", "status", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer or shop support complaint ticket.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 48 },
+        "reporterName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "reporterContact": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Open", "In Review", "Resolved"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "reporterName", "reporterContact", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for Super Admin, Shop Owner, or Staff.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetRole": { "type": "string", "enum": ["super_admin", "shop_owner", "shop_staff", "all"] },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "targetUid", "targetRole", "title", "body", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and operational audit log.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "action", "targetType", "targetId", "createdAt"]
+    },
+    "ShopPayment": {
+      "title": "ShopPayment",
+      "description": "Shop-to-platform onboarding and subscription payment proof awaiting Super Admin verification.",
+      "type": "object",
+      "properties": {
+        "shopPaymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopCode": { "type": "string", "maxLength": 32 },
+        "shopName": { "type": "string", "maxLength": 140 },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "maxLength": 64 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "amountPkr": { "type": "number" },
+        "method": { "type": "string", "enum": ["jazzcash", "easypaisa", "bank_transfer"] },
+        "transactionId": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "paymentDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "screenshotFileId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "screenshotToken": { "type": "string", "minLength": 10, "maxLength": 256 },
+        "status": { "type": "string", "enum": ["Pending Verification", "Verified", "Rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shopPaymentId", "shopId", "shopCode", "shopName", "shopOwnerUid", "planId", "planName",
+        "amountPkr", "method", "transactionId", "paymentDate", "screenshotFileId", "screenshotToken",
+        "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Super Admin UIDs authorized for platform governance."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration and white-label settings."
+    },
+    "/subscription_plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Subscription plans configured by Super Admin."
+    },
+    "/service_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "Global printing service categories configured by Super Admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User accounts and roles."
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Private shop records scoped to shop owner and Super Admin."
+    },
+    "/shops_public/{shopId}": {
+      "schema": { "$ref": "#/entities/ShopPublic" },
+      "description": "Public directory listing for approved printing shops."
+    },
+    "/shop_pricing/{shopId}": {
+      "schema": { "$ref": "#/entities/ShopPricing" },
+      "description": "Per-shop printing service pricing and enabled service catalog."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/Staff" },
+      "description": "Shop staff members and granular permissions."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer print orders isolated per shopId."
+    },
+    "/order_tracking/{trackingKey}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Zero-PII order status tracking keyed by orderNumber_mobileLast4."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment verification and transaction records per shop."
+    },
+    "/printers/{printerId}": {
+      "schema": { "$ref": "#/entities/Printer" },
+      "description": "Printers registered by shop Print Agent or dashboard."
+    },
+    "/print_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/PrintJob" },
+      "description": "Authorized print job queue per shop."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Shop operating expenses for accounting and P&L."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Subscription and order invoices."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Shop subscription records."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Customer and shop complaints."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and operational audit logs."
+    },
+    "/shop_payments/{shopPaymentId}": {
+      "schema": { "$ref": "#/entities/ShopPayment" },
+      "description": "Shop onboarding and subscription payment proofs verified exclusively by Super Admin."
+    }
+  }
+}

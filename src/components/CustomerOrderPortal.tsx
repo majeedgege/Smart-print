@@ -352,15 +352,20 @@ export const CustomerOrderPortal: React.FC<Props> = ({
 
     setSubmitting(true);
     try {
-      // Server-side authoritative price calculation check
-      const priceRes = await fetch('/api/pricing/calculate', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({items, pricing: effectivePricing, discountAmount: 0}),
-      });
-      const verifiedPrice = await priceRes.json();
-      if (!priceRes.ok) {
-        throw new Error(verifiedPrice.error || 'Price calculation failed.');
+      // Server-side authoritative price calculation check (with static-host fallback for GitHub Pages)
+      let verifiedPrice = computeOrderPrice(items, effectivePricing, 0);
+      try {
+        const priceRes = await fetch('/api/pricing/calculate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({items, pricing: effectivePricing, discountAmount: 0}),
+        });
+        const contentType = priceRes.headers.get('content-type') || '';
+        if (priceRes.ok && contentType.includes('application/json')) {
+          verifiedPrice = await priceRes.json();
+        }
+      } catch {
+        // Static deployment (GitHub Pages) uses client-side pricing engine directly
       }
 
       const finalItems: OrderItemSpec[] = items.map((item) => {

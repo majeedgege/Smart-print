@@ -717,9 +717,14 @@ export const ShopOwnerDashboard: React.FC = () => {
           dataBase64,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Logo upload failed.');
-      setProfileForm((prev) => ({...prev, logoUrl: json.logoUrl}));
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Logo upload failed.');
+        setProfileForm((prev) => ({...prev, logoUrl: json.logoUrl}));
+      } else {
+        setProfileForm((prev) => ({...prev, logoUrl: dataBase64}));
+      }
       setStatusBanner(t('logoUploadedMsg'));
     } catch (err) {
       setStatusBanner(err instanceof Error ? err.message : 'Logo upload failed.');

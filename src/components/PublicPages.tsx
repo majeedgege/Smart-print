@@ -179,9 +179,14 @@ export const PublicPages: React.FC<Props> = ({
           dataBase64,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Logo upload failed.');
-      setRegForm((prev) => ({...prev, logoUrl: json.logoUrl}));
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Logo upload failed.');
+        setRegForm((prev) => ({...prev, logoUrl: json.logoUrl}));
+      } else {
+        setRegForm((prev) => ({...prev, logoUrl: dataBase64}));
+      }
     } catch (err) {
       setRegError(err instanceof Error ? err.message : 'Logo upload failed.');
     } finally {

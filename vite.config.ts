@@ -1,28 +1,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig(({command}) => {
+  const isBuild = command === 'build';
+  const basePath = isBuild ? '/Smart-print/' : './';
+
   return {
-    base: './',
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
         manifest: {
-          id: './',
+          id: basePath,
           name: 'Al Majeed Smart Print',
           short_name: 'SmartPrint',
-          description: 'Pakistan-wide multi-shop QR-code printing, photocopy, scanning, and passport photo platform.',
+          description:
+            'Pakistan-wide multi-shop QR-code printing, photocopy, scanning, and passport photo platform.',
           theme_color: '#1D4ED8',
           background_color: '#F8FAFC',
           display: 'standalone',
-          start_url: './',
-          scope: './',
+          start_url: basePath,
+          scope: basePath,
           icons: [
             {
               src: './pwa-192x192.png',
@@ -84,8 +91,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(ROOT_DIR, 'dist');
+          const srcAssets = path.resolve(ROOT_DIR, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -100,7 +107,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': ROOT_DIR,
       },
     },
     server: {

@@ -53,7 +53,7 @@ const DEFAULT_SETTINGS: PlatformSettings = {
   appName: 'Al Majeed Smart Print',
   websiteTitle: 'Al Majeed Smart Print — SCAN • UPLOAD • PAY • PRINT',
   tagline: 'SCAN • UPLOAD • PAY • PRINT',
-  logoUrl: '/icon.svg',
+  logoUrl: './icon.svg',
   contactPhone: '+92 300 0000000',
   contactEmail: 'support@almajeedsmartprint.pk',
   businessAddress: 'Lahore, Punjab, Pakistan',
